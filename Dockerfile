@@ -1,7 +1,7 @@
 # Component versions. A release builds exactly these; bump them to update a component.
 # SRTLA_REF: commit of lee89tw14/srtla. SLS_TAG: release tag of ghcr.io/lee89tw14/srt-live-server.
 ARG SRTLA_REF=040ade79cb7529905ecdd9cc2fead93f58a1532b
-ARG SLS_TAG=1.5.3-fork.1
+ARG SLS_TAG=1.5.3
 
 # Builder Stage
 FROM alpine:3.24 AS builder

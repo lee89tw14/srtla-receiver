@@ -5,7 +5,7 @@ The image bundles two components. The `Dockerfile` pins both:
 | Build argument | Pins | Example |
 |---|---|---|
 | `SRTLA_REF` | the `lee89tw14/srtla` commit that `srtla_rec` is built from | `040ade79cb7529905ecdd9cc2fead93f58a1532b` |
-| `SLS_TAG` | the `ghcr.io/lee89tw14/srt-live-server` release that `sls`, `libsrt` and `sls.conf` are copied from | `1.5.3-fork.1` |
+| `SLS_TAG` | the `ghcr.io/lee89tw14/srt-live-server` release that `sls`, `libsrt` and `sls.conf` are copied from | `1.5.3` |
 
 A release builds exactly these values. The release workflow passes no build arguments.
 

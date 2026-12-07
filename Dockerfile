@@ -1,12 +1,12 @@
-# Build arguments that need to be available globally
-ARG SRTLA_BRANCH=main
-ARG SLS_TAG=latest
+# Component versions. A release builds exactly these; bump them to update a component.
+# SRTLA_REF: commit of lee89tw14/srtla. SLS_TAG: release tag of ghcr.io/lee89tw14/srt-live-server.
+ARG SRTLA_REF=040ade79cb7529905ecdd9cc2fead93f58a1532b
+ARG SLS_TAG=1.5.3-fork.1
 
 # Builder Stage
 FROM alpine:3.24 AS builder
 
-# Redeclare build argument for this stage
-ARG SRTLA_BRANCH
+ARG SRTLA_REF
 
 ENV LD_LIBRARY_PATH=/lib:/usr/lib:/usr/local/lib64
 WORKDIR /tmp
@@ -17,19 +17,25 @@ RUN apk update \
     && rm -rf /var/cache/apk/*
 
 # Clone and build SRTla
-RUN git clone -b ${SRTLA_BRANCH} https://github.com/lee89tw14/srtla.git srtla \
+RUN git clone https://github.com/lee89tw14/srtla.git srtla \
     && cd srtla \
+    && git checkout ${SRTLA_REF} \
     && git submodule update --init --recursive \
     && cmake . \
     && make -j${nproc}
 
 # SLS Stage
-# Redeclare build argument for this stage
-ARG SLS_TAG
 FROM ghcr.io/lee89tw14/srt-live-server:${SLS_TAG} AS sls-stage
 
 # Final Stage
 FROM alpine:3.24
+
+ARG SRTLA_REF
+ARG SLS_TAG
+LABEL org.opencontainers.image.source="https://github.com/lee89tw14/srtla-receiver" \
+      io.github.lee89tw14.srtla.source="https://github.com/lee89tw14/srtla" \
+      io.github.lee89tw14.srtla.revision="${SRTLA_REF}" \
+      io.github.lee89tw14.sls.image="ghcr.io/lee89tw14/srt-live-server:${SLS_TAG}"
 
 ENV LD_LIBRARY_PATH=/lib:/usr/lib:/usr/local/lib64
 ENV SRTLA_LOG_LEVEL=info

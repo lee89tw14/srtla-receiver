@@ -20,12 +20,6 @@ inputs:
   push:
     default: 'false'
     description: 'Should the image be pushed to the repo'
-  srtla-branch:
-    default: 'main'
-    description: 'SRTla branch to build from (main/next)'
-  sls-tag:
-    default: 'latest'
-    description: 'SRT-Live-Server tag to use (latest/next)'
 
 runs:
   using: 'composite'
@@ -41,18 +35,15 @@ runs:
         username: ${{ inputs.username }}
         password: ${{ inputs.password }}
     
-    # Determine additional tag based on release type
+    # A pre-release gets only its version tag; a stable release also moves :latest.
     - name: Set additional tag
       id: set-tag
       shell: bash
       run: |
-        # Check if this is a pre-release
         if [[ "${{ github.event_name }}" == "release" && "${{ github.event.release.prerelease }}" == "true" ]]; then
-          echo "TAG=next" >> $GITHUB_OUTPUT
-          echo "Pre-release detected: using next tag"
+          echo "EXTRA=" >> $GITHUB_OUTPUT
         else
-          echo "TAG=latest" >> $GITHUB_OUTPUT
-          echo "Stable release detected: using latest tag"
+          echo "EXTRA=${{ inputs.repository }}/${{ inputs.image-name }}:latest" >> $GITHUB_OUTPUT
         fi
 
     - name: Build and Push
@@ -61,12 +52,9 @@ runs:
         context: .
         platforms: linux/amd64,linux/arm64
         file: Dockerfile
-        build-args: |
-          SRTLA_BRANCH=${{ inputs.srtla-branch }}
-          SLS_TAG=${{ inputs.sls-tag }}
         tags: |
           ${{ inputs.repository }}/${{ inputs.image-name }}:${{ inputs.image-version }}
-          ${{ inputs.repository }}/${{ inputs.image-name }}:${{ steps.set-tag.outputs.TAG }}
+          ${{ steps.set-tag.outputs.EXTRA }}
         push: ${{ inputs.push == 'true' }}
         cache-from: type=gha,scope=${{ inputs.image-name }}-${{ inputs.image-version }}
         cache-to: type=gha,mode=max,scope=${{ inputs.image-name }}-${{ inputs.image-version }}

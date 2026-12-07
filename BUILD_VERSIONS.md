@@ -1,85 +1,36 @@
-# Flexible Build System for SRTla Receiver
+# Component versions and releases
 
-This repository implements a flexible build system that allows switching between different versions of `srt-live-server` and `srtla`.
+The image bundles two components. The `Dockerfile` pins both:
 
-## Build Arguments
+| Build argument | Pins | Example |
+|---|---|---|
+| `SRTLA_REF` | the `lee89tw14/srtla` commit that `srtla_rec` is built from | `040ade79cb7529905ecdd9cc2fead93f58a1532b` |
+| `SLS_TAG` | the `ghcr.io/lee89tw14/srt-live-server` release that `sls`, `libsrt` and `sls.conf` are copied from | `1.5.3-fork.1` |
 
-The Dockerfile supports the following build arguments:
+A release builds exactly these values. The release workflow passes no build arguments.
 
-- `SRTLA_BRANCH`: SRTla branch (default: `main`; any branch of `lee89tw14/srtla`)
-- `SLS_TAG`: srt-live-server tag (default: `latest`, options: `latest`, `next`)
+## Updating a component
 
-## Version Selection
+1. Change the default of `SRTLA_REF` or `SLS_TAG` in the `Dockerfile`. Use a full commit hash for `SRTLA_REF` and a published release tag for `SLS_TAG`.
+2. Merge to `main`.
+3. Publish a GitHub release (see below).
 
-### Release Workflow
-The `release.yml` workflow selects versions based on the release type and optional overrides:
+To try another version without editing the file, pass it at build time, for example `docker build --build-arg SRTLA_REF=<commit or branch> --build-arg SLS_TAG=<tag> .`.
 
-#### Default Behavior
-- **Stable Release** (without "Pre-release" flag): SRTla: `main` branch, SLS: `latest` tag
-- **Pre-Release** (with "Pre-release" flag): SRTla: `main` branch, SLS: `latest` tag (but overrides required)
+## Releasing
 
-#### Custom Configuration
-You can override the default behavior using keywords in the release description:
+Publishing a GitHub release runs `.github/workflows/release.yml`. It builds `linux/amd64` and `linux/arm64` and pushes:
 
-**SRTla Override:**
-- `srtla:next` - Uses next branch (only allowed in pre-releases). `lee89tw14/srtla` has no `next` branch at present; create it first, otherwise the build fails at `git clone`.
+- `ghcr.io/lee89tw14/srtla-receiver:<release tag>`, always.
+- `ghcr.io/lee89tw14/srtla-receiver:latest`, only when the release is not marked as a pre-release.
 
-**SLS Override:**
-- `sls:next` - Uses next tag (only allowed in pre-releases)
+## Finding the source of an image
 
-#### Validation Rules
-- **Stable releases** cannot use `next` components
-- **Pre-releases** must use at least one `next` component via overrides
-- Build will fail if these rules are violated
+The image carries the component versions as labels:
 
-#### Release Description Examples
-
-```
-# Stable release (main/latest)
-Release 1.2.3
-
-# Pre-release with SRTla override (next/latest)
-Release 1.2.3-beta
-srtla:next
-
-# Pre-release with SLS override (main/next)
-Release 1.2.3-beta
-sls:next
-
-# Pre-release with both overrides (next/next)
-Release 1.2.3-beta
-srtla:next
-sls:next
-
-# ❌ Pre-release without overrides → Build fails
-Release 1.2.3-beta
+```shell
+docker image inspect ghcr.io/lee89tw14/srtla-receiver:<tag> \
+  --format '{{json .Config.Labels}}'
 ```
 
-## Creating Releases
-
-1. **Stable Release**:
-   - Create a new release on GitHub
-   - Remove the "Pre-release" flag
-   - No keywords needed → automatically `main` + `latest`
-
-2. **Pre-Release**:
-   - Create a new release on GitHub
-   - Enable the "Pre-release" flag
-   - **Required**: Add at least one keyword to the release description:
-     - `srtla:next` (for next branch)
-     - `sls:next` (for next tag)
-
-### Automatic Tags
-The system automatically creates the following image tags:
-- `ghcr.io/lee89tw14/srtla-receiver:{release-tag}` (e.g. `1.2.3`)
-- `ghcr.io/lee89tw14/srtla-receiver:latest` (only for stable releases)
-- `ghcr.io/lee89tw14/srtla-receiver:next` (only for pre-releases)
-
-## Version Combinations
-
-| Release Type | SRTla Branch | SLS Tag  | Usage                  | Keywords                |
-|--------------|--------------|----------|------------------------|-------------------------|
-| Stable       | `main`       | `latest` | Production Release     | None                    |
-| Pre-Release  | `next`       | `latest` | Testing SRTla features | `srtla:next`            |
-| Pre-Release  | `main`       | `next`   | Testing SLS features   | `sls:next`              |
-| Pre-Release  | `next`       | `next`   | Testing both features  | `srtla:next` `sls:next` |
+`io.github.lee89tw14.srtla.revision` is the `srtla` commit. `srtla` is AGPL-3.0, so this label is how a user of the image finds the source it was built from.

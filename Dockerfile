@@ -22,7 +22,7 @@ RUN git clone https://github.com/lee89tw14/srtla.git srtla \
     && git checkout ${SRTLA_REF} \
     && git submodule update --init --recursive \
     && cmake . \
-    && make -j${nproc}
+    && make -j$(nproc)
 
 # SLS Stage
 FROM ghcr.io/lee89tw14/srt-live-server:${SLS_TAG} AS sls-stage

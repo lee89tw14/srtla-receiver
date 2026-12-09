@@ -1,7 +1,11 @@
 # Component versions. A release builds exactly these; bump them to update a component.
-# SRTLA_REF: commit of lee89tw14/srtla. SLS_TAG: release tag of ghcr.io/lee89tw14/srt-live-server.
+# SRTLA_REF: commit of lee89tw14/srtla. SLS_TAG and SLS_DIGEST: release tag of
+# ghcr.io/lee89tw14/srt-live-server and the digest it had when pinned, so a
+# re-pushed tag cannot change what a release builds. An empty SLS_DIGEST uses
+# the tag alone (local images).
 ARG SRTLA_REF=040ade79cb7529905ecdd9cc2fead93f58a1532b
-ARG SLS_TAG=1.5.3
+ARG SLS_TAG=1.5.4
+ARG SLS_DIGEST=SLS_DIGEST_PENDING
 
 # Builder Stage
 FROM alpine:3.24 AS builder
@@ -25,17 +29,18 @@ RUN git clone https://github.com/lee89tw14/srtla.git srtla \
     && make -j$(nproc)
 
 # SLS Stage
-FROM ghcr.io/lee89tw14/srt-live-server:${SLS_TAG} AS sls-stage
+FROM ghcr.io/lee89tw14/srt-live-server:${SLS_TAG}${SLS_DIGEST:+@}${SLS_DIGEST} AS sls-stage
 
 # Final Stage
 FROM alpine:3.24
 
 ARG SRTLA_REF
 ARG SLS_TAG
+ARG SLS_DIGEST
 LABEL org.opencontainers.image.source="https://github.com/lee89tw14/srtla-receiver" \
       io.github.lee89tw14.srtla.source="https://github.com/lee89tw14/srtla" \
       io.github.lee89tw14.srtla.revision="${SRTLA_REF}" \
-      io.github.lee89tw14.sls.image="ghcr.io/lee89tw14/srt-live-server:${SLS_TAG}"
+      io.github.lee89tw14.sls.image="ghcr.io/lee89tw14/srt-live-server:${SLS_TAG}${SLS_DIGEST:+@}${SLS_DIGEST}"
 
 ENV LD_LIBRARY_PATH=/lib:/usr/lib:/usr/local/lib64
 ENV SRTLA_LOG_LEVEL=info

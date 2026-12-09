@@ -22,13 +22,16 @@ services:
     restart: unless-stopped
     environment:
       SRTLA_LOG_LEVEL: "${SRTLA_LOG_LEVEL}"
+      SLS_RECORD: "${SLS_RECORD:-}"
+      SLS_RECORD_MAX_DAYS: "${SLS_RECORD_MAX_DAYS:-}"
+      SLS_RECORD_MAX_GB: "${SLS_RECORD_MAX_GB:-}"
     ports:
       - "${SLS_STATS_PORT}:8080/tcp"
       - "${SRTLA_PORT}:5000/udp"
       - "${SRT_SENDER_PORT}:4001/udp"
       - "${SRT_PLAYER_PORT}:4000/udp"
     volumes:
-      - ./data:/var/lib/sls # Persistent storage for database
+      - ./data:/var/lib/sls # database, and recordings in data/recordings
     logging:
       driver: "json-file"
       options:

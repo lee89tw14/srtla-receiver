@@ -67,6 +67,18 @@ To use the started container, open the management URL (e.g., `http://127.0.0.1:3
 | Schema  | `srt://<your-ip>:4000?streamid=<play-key>`                            |
 | Example | `srt://127.0.0.1:4000?streamid=play_60a0055a7fdb436d92fab3a943f5c55c` |
 
+### Recording
+
+Set `SLS_RECORD=on` in `.env` and run `./receiver.sh update` (or `docker compose up -d`). Every publish session is then written to `data/recordings/<play-key>/<UTC start time>.ts`, for example `data/recordings/play_60a0…/20261209-154049Z.ts`. The file holds exactly what the publisher sent, without remuxing; it plays in VLC or ffplay and imports into an editor as it is.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SLS_RECORD` | `off` | `on` or `off` |
+| `SLS_RECORD_MAX_DAYS` | `7` | delete recordings older than this; `0` keeps them |
+| `SLS_RECORD_MAX_GB` | `50` | delete the oldest recordings while the total is above this many GiB; `0` is no cap |
+
+A 6 Mbit/s stream takes about 2.5 GiB per hour. Unset variables keep the defaults of the bundled `sls.conf`. If the disk fills up anyway, recording stops for that session and the stream goes on.
+
 ## Statistics Integration
 
 The SRTla Receiver provides a statistics interface that can be used for integration with tools like NOALBS (Node OBS Automatic Live Switching).

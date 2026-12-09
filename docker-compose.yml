@@ -1,37 +1,42 @@
+# irl-receiver: SRT/SRTLA receiver (sls + srtla_rec) and its web UI.
+# Settings come from .env next to this file; see .env.example.
 services:
-  sls-management-ui:
-    image: ghcr.io/lee89tw14/sls-management-ui:latest
-    container_name: sls-management-ui
+  receiver:
+    image: ${RECEIVER_IMAGE:-ghcr.io/lee89tw14/irl-receiver:1.3.0}
+    container_name: irl-receiver
+    restart: unless-stopped
     environment:
-      REACT_APP_BASE_URL: "${APP_URL}"
-      REACT_APP_SRT_PLAYER_PORT: "${SRT_PLAYER_PORT:-4000}"
-      REACT_APP_SRT_SENDER_PORT: "${SRT_SENDER_PORT:-4001}"
-      REACT_APP_SLS_STATS_PORT: "${SLS_STATS_PORT:-8080}"
-      REACT_APP_SRTLA_PORT: "${SRTLA_PORT:-5000}"
+      SRTLA_LOG_LEVEL: "${SRTLA_LOG_LEVEL:-info}"
+      SLS_RECORD: "${SLS_RECORD:-}"
+      SLS_RECORD_MAX_DAYS: "${SLS_RECORD_MAX_DAYS:-}"
+      SLS_RECORD_MAX_GB: "${SLS_RECORD_MAX_GB:-}"
     ports:
-      - "${SLS_MGNT_PORT}:3000"
+      - "${SLS_STATS_PORT:-8080}:8080/tcp"
+      - "${SRTLA_PORT:-5000}:5000/udp"
+      - "${SRT_SENDER_PORT:-4001}:4001/udp"
+      - "${SRT_PLAYER_PORT:-4000}:4000/udp"
+    volumes:
+      - ./data:/var/lib/sls # database, and recordings in data/recordings
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
 
-  receiver:
-    build: .
-    container_name: srtla-receiver
+  web-ui:
+    image: ${UI_IMAGE:-ghcr.io/lee89tw14/sls-web-ui:0.1.0}
+    container_name: sls-web-ui
     restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
     environment:
-      SRTLA_LOG_LEVEL: "${SRTLA_LOG_LEVEL}"
-      SLS_RECORD: "${SLS_RECORD:-}"
-      SLS_RECORD_MAX_DAYS: "${SLS_RECORD_MAX_DAYS:-}"
-      SLS_RECORD_MAX_GB: "${SLS_RECORD_MAX_GB:-}"
+      API_BASE: "${API_BASE:-}"
+      SRT_HOST: "${SRT_HOST:-}"
+      SRT_SENDER_PORT: "${SRT_SENDER_PORT:-4001}"
+      SRT_PLAYER_PORT: "${SRT_PLAYER_PORT:-4000}"
+      SRTLA_PORT: "${SRTLA_PORT:-5000}"
     ports:
-      - "${SLS_STATS_PORT}:8080/tcp"
-      - "${SRTLA_PORT}:5000/udp"
-      - "${SRT_SENDER_PORT}:4001/udp"
-      - "${SRT_PLAYER_PORT}:4000/udp"
-    volumes:
-      - ./data:/var/lib/sls # database, and recordings in data/recordings
+      - "${WEB_UI_PORT:-8123}:3000"
     logging:
       driver: "json-file"
       options:

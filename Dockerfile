@@ -1,5 +1,5 @@
 # Component versions. A release builds exactly these; bump them to update a component.
-# SRTLA_REF: commit of lee89tw14/srtla. SLS_TAG and SLS_DIGEST: release tag of
+# SRTLA_REF: commit of lee89tw14/srtla-rec. SLS_TAG and SLS_DIGEST: release tag of
 # ghcr.io/lee89tw14/srt-live-server and the digest it had when pinned, so a
 # re-pushed tag cannot change what a release builds. An empty SLS_DIGEST uses
 # the tag alone (local images).
@@ -21,7 +21,7 @@ RUN apk update \
     && rm -rf /var/cache/apk/*
 
 # Clone and build SRTla
-RUN git clone https://github.com/lee89tw14/srtla.git srtla \
+RUN git clone https://github.com/lee89tw14/srtla-rec.git srtla \
     && cd srtla \
     && git checkout ${SRTLA_REF} \
     && git submodule update --init --recursive \
@@ -37,8 +37,8 @@ FROM alpine:3.24
 ARG SRTLA_REF
 ARG SLS_TAG
 ARG SLS_DIGEST
-LABEL org.opencontainers.image.source="https://github.com/lee89tw14/srtla-receiver" \
-      io.github.lee89tw14.srtla.source="https://github.com/lee89tw14/srtla" \
+LABEL org.opencontainers.image.source="https://github.com/lee89tw14/irl-receiver" \
+      io.github.lee89tw14.srtla.source="https://github.com/lee89tw14/srtla-rec" \
       io.github.lee89tw14.srtla.revision="${SRTLA_REF}" \
       io.github.lee89tw14.sls.image="ghcr.io/lee89tw14/srt-live-server:${SLS_TAG}${SLS_DIGEST:+@}${SLS_DIGEST}"
 

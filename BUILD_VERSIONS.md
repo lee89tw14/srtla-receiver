@@ -4,7 +4,7 @@ The image bundles two components. The `Dockerfile` pins both:
 
 | Build argument | Pins | Example |
 |---|---|---|
-| `SRTLA_REF` | the `lee89tw14/srtla` commit that `srtla_rec` is built from | `040ade79cb7529905ecdd9cc2fead93f58a1532b` |
+| `SRTLA_REF` | the `lee89tw14/srtla-rec` commit that `srtla_rec` is built from | `040ade79cb7529905ecdd9cc2fead93f58a1532b` |
 | `SLS_TAG` | the `ghcr.io/lee89tw14/srt-live-server` release that `sls`, `libsrt` and `sls.conf` are copied from | `1.5.4` |
 | `SLS_DIGEST` | the digest `SLS_TAG` had when it was pinned; the build pulls exactly this image even if the tag is pushed again later | `sha256:…` |
 
@@ -22,15 +22,15 @@ To try another version without editing the file, pass it at build time, for exam
 
 Publishing a GitHub release runs `.github/workflows/release.yml`. It builds `linux/amd64` and `linux/arm64` and pushes:
 
-- `ghcr.io/lee89tw14/srtla-receiver:<release tag>`, always.
-- `ghcr.io/lee89tw14/srtla-receiver:latest`, only when the release is not marked as a pre-release.
+- `ghcr.io/lee89tw14/irl-receiver:<release tag>`, always.
+- `ghcr.io/lee89tw14/irl-receiver:latest`, only when the release is not marked as a pre-release.
 
 ## Finding the source of an image
 
 The image carries the component versions as labels:
 
 ```shell
-docker image inspect ghcr.io/lee89tw14/srtla-receiver:<tag> \
+docker image inspect ghcr.io/lee89tw14/irl-receiver:<tag> \
   --format '{{json .Config.Labels}}'
 ```
 

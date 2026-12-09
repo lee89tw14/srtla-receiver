@@ -71,5 +71,6 @@ COPY conf/supervisord.conf /etc/supervisord.conf
 # Expose ports
 EXPOSE 5000/udp 4000/udp 4001/udp 8080/tcp
 
-# Start supervisor
-CMD ["/usr/bin/supervisord", "--nodaemon", "--configuration", "/etc/supervisord.conf"]
+# Start supervisor. A bind-mounted ./data that Docker just created belongs to
+# root; hand it to sls first, or sls cannot create its database there.
+CMD ["/bin/sh", "-c", "chown sls:sls /var/lib/sls || echo 'cannot hand /var/lib/sls to uid 3001; sls needs it writable' >&2; exec /usr/bin/supervisord --nodaemon --configuration /etc/supervisord.conf"]

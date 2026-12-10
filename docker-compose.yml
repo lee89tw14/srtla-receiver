@@ -24,7 +24,7 @@ services:
         max-file: "3"
 
   web-ui:
-    image: ${UI_IMAGE:-ghcr.io/lee89tw14/sls-web-ui:0.1.0}
+    image: ${UI_IMAGE:-ghcr.io/lee89tw14/sls-web-ui:0.3.0}
     container_name: sls-web-ui
     restart: unless-stopped
     read_only: true

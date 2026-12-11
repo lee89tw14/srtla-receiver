@@ -41,7 +41,11 @@ To update, fetch `docker-compose.yml` again (it pins the image versions) and run
 
 ### Create First Publisher
 
-Open the web UI at `http://<your-ip>:8123`, paste the API key and click **New pair**. Each pair shows its publish, play and stats URLs with copy buttons.
+Open the web UI at `http://<your-ip>:8123`, paste the API key and click **New pair**. Click a pair to see its SRTLA, SRT, Play and NOALBS URLs, each with a copy button.
+
+### Old web UI
+
+The old UI from OpenIRL (sls-management-ui 0.2.0) still runs next to the new one, at `http://<your-ip>:8124`, and the new UI links to it. It gets no more updates and is removed in irl-receiver 1.4.0. To turn it off now, delete the `COMPOSE_PROFILES=legacy-ui` line from `.env`, then run `docker compose rm -sf legacy-ui` and `docker compose up -d`.
 
 #### Sending a Stream
 

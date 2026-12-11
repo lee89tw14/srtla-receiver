@@ -35,8 +35,32 @@ services:
       SRT_SENDER_PORT: "${SRT_SENDER_PORT:-4001}"
       SRT_PLAYER_PORT: "${SRT_PLAYER_PORT:-4000}"
       SRTLA_PORT: "${SRTLA_PORT:-5000}"
+      COMPOSE_PROFILES: "${COMPOSE_PROFILES:-}" # shows the old-UI link when it holds legacy-ui
+      LEGACY_UI_PORT: "${LEGACY_UI_PORT:-8124}"
     ports:
       - "${WEB_UI_PORT:-8123}:3000"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Old UI (sls-management-ui 0.2.0, the forked OpenIRL UI). Runs only with
+  # COMPOSE_PROFILES=legacy-ui. No longer updated; removed in irl-receiver 1.4.0.
+  legacy-ui:
+    profiles: [legacy-ui]
+    image: ghcr.io/lee89tw14/sls-management-ui:0.2.0@sha256:1ffba9d9c86c6c6db21b656f72b65741c7724eb9f17dad08ac602bc04c9bd1d6
+    container_name: sls-management-ui
+    restart: unless-stopped
+    environment:
+      API_HOST: "${API_BASE:-}"
+      SRT_HOST: "${SRT_HOST:-}"
+      SRT_SENDER_PORT: "${SRT_SENDER_PORT:-4001}"
+      SRT_PLAYER_PORT: "${SRT_PLAYER_PORT:-4000}"
+      SRTLA_PORT: "${SRTLA_PORT:-5000}"
+      SLS_STATS_PORT: "${SLS_STATS_PORT:-8080}"
+    ports:
+      - "${LEGACY_UI_PORT:-8124}:3000"
     logging:
       driver: "json-file"
       options:

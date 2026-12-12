@@ -5,7 +5,7 @@
 # the tag alone (local images).
 ARG SRTLA_REF=040ade79cb7529905ecdd9cc2fead93f58a1532b
 ARG SLS_TAG=1.5.4
-ARG SLS_DIGEST=SLS_DIGEST_PENDING
+ARG SLS_DIGEST=sha256:e65d53c9faaa803e7cc08a860a23fa4b9d7154445560a4e6624e3a2b29718e27
 
 # Builder Stage
 FROM alpine:3.24 AS builder

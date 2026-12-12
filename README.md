@@ -1,51 +1,46 @@
-# irl-receiver
+# SRTla Receiver
 
-A self-hosted receiver for IRL streams: phones and encoders push SRT or bonded SRTLA, OBS pulls SRT, NOALBS reads the stats. Started as a fork of OpenIRL's `srtla-receiver` (now `openirl-relay`), maintained independently.
+SRTla receiver with support for multiple streams and statistics integration. Fork of [OpenIRL/srtla-receiver](https://github.com/OpenIRL/srtla-receiver), developed independently.
 
-## Components
+## Project Information
 
-One image runs two processes under supervisord, built from these repos:
+This project is based on the following components:
 
-| Process | Repo | Role |
-|---|---|---|
-| `srtla_rec` | [lee89tw14/srtla-rec](https://github.com/lee89tw14/srtla-rec) | Takes SRTLA on 5000/udp from several links and forwards it as one SRT connection to sls |
-| `sls` | [lee89tw14/srt-live-server](https://github.com/lee89tw14/srt-live-server) | The SRT server: publish 4001/udp, play 4000/udp, API and stats 8080/tcp |
-| (library in sls) | [lee89tw14/srt](https://github.com/lee89tw14/srt) | libsrt with the SRTLA patches |
-
-The web UI is a separate image, [lee89tw14/sls-web-ui](https://github.com/lee89tw14/sls-web-ui), started by the same compose file.
+- SRT: [lee89tw14/srt](https://github.com/lee89tw14/srt)
+- SRTla: [lee89tw14/srtla](https://github.com/lee89tw14/srtla)
+- SRT-Live-Server: [lee89tw14/srt-live-server](https://github.com/lee89tw14/srt-live-server)
 
 ## Getting Started
 
 ### Install the Receiver
 
-You need Docker with the compose plugin.
+The Receiver provides a shell script for easy installation on Ubuntu and Debian. Complete the following steps to install
+using the shell script:
 
-1. Make a directory and fetch the compose file and the settings template:
+1. Download the runtime management script (`receiver.sh`) to your machine:
    ```shell
-   mkdir irl-receiver && cd irl-receiver
-   curl -LO https://raw.githubusercontent.com/lee89tw14/irl-receiver/main/docker-compose.yml
-   curl -Lo .env https://raw.githubusercontent.com/lee89tw14/irl-receiver/main/.env.example
+   curl -Lso receiver.sh "https://raw.githubusercontent.com/lee89tw14/srtla-receiver/refs/heads/main/receiver.sh" && chmod 700 receiver.sh
    ```
-2. Adjust `.env` if you need other ports or want recording on. Every setting has a default.
-3. Start it:
+2. Run the installer script. It will create `./data` directory and `./.apikey` file they will be created realtive to the
+   location of the `receiver.sh`
    ```shell
-   docker compose up -d
+   ./receiver.sh install
    ```
-4. Read the admin API key. sls prints it once, on its first start:
-   ```shell
-   docker compose logs receiver | grep 'admin API key'
-   ```
-   Keep it somewhere safe. The database and recordings live in `./data`.
-
-To update, fetch `docker-compose.yml` again (it pins the image versions) and run `docker compose up -d`.
+3. Complete the prompts in the installer (most time just pressing enter)
 
 ### Create First Publisher
 
-Open the web UI at `http://<your-ip>:8123`, paste the API key and click **New pair**. Click a pair to see its SRTLA, SRT, Play and NOALBS URLs, each with a copy button.
+To use the started container, open the management URL (e.g., `http://127.0.0.1:3000`) shown in the console in your browser.
 
-### Old web UI
+#### Configuration Steps
 
-The old UI from OpenIRL (sls-management-ui 0.2.0) still runs next to the new one, at `http://<your-ip>:8124`, and the new UI links to it. It gets no more updates and is removed in irl-receiver 1.4.0. To turn it off now, delete the `COMPOSE_PROFILES=legacy-ui` line from `.env`, then run `docker compose rm -sf legacy-ui` and `docker compose up -d`.
+1. Click on "Configure Settings" on the welcome screen
+2. In the dialog that opens, enter the API key shown in the console
+   - If you don't have the API key anymore, navigate to the directory where srtla-receiver is installed and run `cat .apikey`
+3. Click "Save" after entering the API key
+4. On the next screen, a new "Add Stream" button will appear. Click it and optionally fill in a description
+5. After adding the publisher, click the arrow icon. In the Player section, you'll find a link icon
+6. Click the link icon to get the stream URLs including the stats URLs as shown in the examples below
 
 #### Sending a Stream
 
@@ -72,21 +67,9 @@ The old UI from OpenIRL (sls-management-ui 0.2.0) still runs next to the new one
 | Schema  | `srt://<your-ip>:4000?streamid=<play-key>`                            |
 | Example | `srt://127.0.0.1:4000?streamid=play_60a0055a7fdb436d92fab3a943f5c55c` |
 
-### Recording
-
-Set `SLS_RECORD=on` in `.env` and run `docker compose up -d`. Every publish session is then written to `data/recordings/<play-key>/<UTC start time>.ts`, for example `data/recordings/play_60a0…/20261209-154049Z.ts`. The file holds exactly what the publisher sent, without remuxing; it plays in VLC or ffplay and imports into an editor as it is.
-
-| Variable | Default | Meaning |
-|---|---|---|
-| `SLS_RECORD` | `off` | `on` or `off` |
-| `SLS_RECORD_MAX_DAYS` | `7` | delete recordings older than this; `0` keeps them |
-| `SLS_RECORD_MAX_GB` | `50` | delete the oldest recordings while the total is above this many GiB; `0` is no cap |
-
-A 6 Mbit/s stream takes about 2.5 GiB per hour. Unset variables keep the defaults of the bundled `sls.conf`. If the disk fills up anyway, recording stops for that session and the stream goes on.
-
 ## Statistics Integration
 
-The receiver provides a statistics interface that can be used for integration with tools like NOALBS (Node OBS Automatic Live Switching).
+The SRTla Receiver provides a statistics interface that can be used for integration with tools like NOALBS (Node OBS Automatic Live Switching).
 
 ### Statistics Endpoint
 
@@ -104,7 +87,7 @@ The receiver provides a statistics interface that can be used for integration wi
 
 ### NOALBS Integration
 
-To use the receiver with NOALBS, you can specify the statistics endpoint in your NOALBS configuration. This allows
+To use the SRTla Receiver with NOALBS, you can specify the statistics endpoint in your NOALBS configuration. This allows
 for automatic scene switching based on stream metrics.
 Example NOALBS configuration:
 
@@ -159,7 +142,7 @@ Example NOALBS configuration:
 
 ## Troubleshooting
 
-If something does not work, check that:
+If you encounter issues with the SRTla Receiver, ensure that:
 
 - All required ports (5000/udp, 4000/udp, 4001/udp, 8080/tcp) are accessible
 - Stream IDs are correctly formatted

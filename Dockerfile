@@ -1,11 +1,7 @@
 # Component versions. A release builds exactly these; bump them to update a component.
-# SRTLA_REF: commit of lee89tw14/srtla-rec. SLS_TAG and SLS_DIGEST: release tag of
-# ghcr.io/lee89tw14/srt-live-server and the digest it had when pinned, so a
-# re-pushed tag cannot change what a release builds. An empty SLS_DIGEST uses
-# the tag alone (local images).
+# SRTLA_REF: commit of lee89tw14/srtla. SLS_TAG: release tag of ghcr.io/lee89tw14/srt-live-server.
 ARG SRTLA_REF=040ade79cb7529905ecdd9cc2fead93f58a1532b
-ARG SLS_TAG=1.5.4
-ARG SLS_DIGEST=sha256:e65d53c9faaa803e7cc08a860a23fa4b9d7154445560a4e6624e3a2b29718e27
+ARG SLS_TAG=1.5.3
 
 # Builder Stage
 FROM alpine:3.24 AS builder
@@ -21,7 +17,7 @@ RUN apk update \
     && rm -rf /var/cache/apk/*
 
 # Clone and build SRTla
-RUN git clone https://github.com/lee89tw14/srtla-rec.git srtla \
+RUN git clone https://github.com/lee89tw14/srtla.git srtla \
     && cd srtla \
     && git checkout ${SRTLA_REF} \
     && git submodule update --init --recursive \
@@ -29,18 +25,17 @@ RUN git clone https://github.com/lee89tw14/srtla-rec.git srtla \
     && make -j$(nproc)
 
 # SLS Stage
-FROM ghcr.io/lee89tw14/srt-live-server:${SLS_TAG}${SLS_DIGEST:+@}${SLS_DIGEST} AS sls-stage
+FROM ghcr.io/lee89tw14/srt-live-server:${SLS_TAG} AS sls-stage
 
 # Final Stage
 FROM alpine:3.24
 
 ARG SRTLA_REF
 ARG SLS_TAG
-ARG SLS_DIGEST
-LABEL org.opencontainers.image.source="https://github.com/lee89tw14/irl-receiver" \
-      io.github.lee89tw14.srtla.source="https://github.com/lee89tw14/srtla-rec" \
+LABEL org.opencontainers.image.source="https://github.com/lee89tw14/srtla-receiver" \
+      io.github.lee89tw14.srtla.source="https://github.com/lee89tw14/srtla" \
       io.github.lee89tw14.srtla.revision="${SRTLA_REF}" \
-      io.github.lee89tw14.sls.image="ghcr.io/lee89tw14/srt-live-server:${SLS_TAG}${SLS_DIGEST:+@}${SLS_DIGEST}"
+      io.github.lee89tw14.sls.image="ghcr.io/lee89tw14/srt-live-server:${SLS_TAG}"
 
 ENV LD_LIBRARY_PATH=/lib:/usr/lib:/usr/local/lib64
 ENV SRTLA_LOG_LEVEL=info
@@ -71,6 +66,5 @@ COPY conf/supervisord.conf /etc/supervisord.conf
 # Expose ports
 EXPOSE 5000/udp 4000/udp 4001/udp 8080/tcp
 
-# Start supervisor. A bind-mounted ./data that Docker just created belongs to
-# root; hand it to sls first, or sls cannot create its database there.
-CMD ["/bin/sh", "-c", "chown sls:sls /var/lib/sls || echo 'cannot hand /var/lib/sls to uid 3001; sls needs it writable' >&2; exec /usr/bin/supervisord --nodaemon --configuration /etc/supervisord.conf"]
+# Start supervisor
+CMD ["/usr/bin/supervisord", "--nodaemon", "--configuration", "/etc/supervisord.conf"]
